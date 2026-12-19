@@ -1,5 +1,7 @@
 # StudySprint — Smart Study Planner (IAIB 2026)
 
+**[Open Live App](https://swastik-mazumdar.github.io/StudySprint/)** · [GitHub Repository](https://github.com/Swastik-Mazumdar/StudySprint)
+
 StudySprint is a responsive, local-first study planner designed like a spiral-bound leather notebook. Students can manage subjects, log study sessions with confidence ratings, track weekly study targets, visualize subject breakdowns, get live inactivity alerts, and run Pomodoro focus sprints — all directly in the browser with zero login, zero password, zero backend, and zero database costs.
 
 ## Problem It Solves
