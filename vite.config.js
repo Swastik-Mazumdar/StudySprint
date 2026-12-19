@@ -16,12 +16,13 @@ function fileProtocolCompatible() {
       html = html.replace(/<script\s+type="module"\s+crossorigin>/g, '<script>')
       html = html.replace(/<script\s+type="module">/g, '<script>')
       html = html.replace(/\s+crossorigin(?=[\s>])/g, '')
-      // Move the inline app script to end of <body> so #root exists when it runs
+      // Move the inline app script to end of <body> so #root exists when it runs.
+      // Use function replacers so regex tokens like $& or $' inside minified React code are NOT expanded!
       const headMatch = html.match(/<script>([\s\S]*?)<\/script>/)
       if (headMatch && html.indexOf(headMatch[0]) < html.indexOf('<div id="root">')) {
         const scriptTag = headMatch[0]
-        html = html.replace(scriptTag, '')
-        html = html.replace('</body>', `${scriptTag}\n</body>`)
+        html = html.replace(scriptTag, () => '')
+        html = html.replace('</body>', () => `${scriptTag}\n</body>`)
       }
       fs.writeFileSync(indexPath, html, 'utf8')
     },
