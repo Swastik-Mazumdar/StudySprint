@@ -17,15 +17,6 @@ Students often track revision loosely across notebooks or notes apps, making it 
 
 - **Public GitHub Repository:** https://github.com/Swastik-Mazumdar/StudySprint
 - **Live App URL (no login required, Incognito-ready):** https://swastik-mazumdar.github.io/StudySprint/
-- **Explanation Video (2–3 min, Unlisted YouTube / Google Drive):** `https://your-video-link-here` *(accessible to anyone with the link)*
-
-### Suggested Video Structure (2–3 minutes)
-
-- **0:00** — Introduce yourself and the problem
-- **0:20** — Explain who StudySprint helps
-- **0:50** — Demonstrate all six core features (F1–F6) plus Pomodoro & Exam Countdown
-- **2:00** — Explain how you built it and one problem you solved (e.g., local-timezone `YYYY-MM-DD` date math instead of UTC `toISOString()`, or preventing `backface-visibility` bleed during 3D page turns)
-- **2:40** — Describe what you would add next
 
 ## Screenshots
 
