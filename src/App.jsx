@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, RotateCcw, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import ConfirmModal from './components/ConfirmModal'
 import CoverPage from './components/CoverPage'
 import DashboardView from './components/DashboardView'
@@ -104,6 +104,8 @@ export default function App() {
   const flipTimerRef = useRef(null)
   const formRef = useRef(null)
   const minutesInputRef = useRef(null)
+  const touchStartYRef = useRef(null)
+  const touchStartTargetRef = useRef(null)
 
   const currentPage = ALL_PAGES[pageIndex]
 
@@ -149,9 +151,10 @@ export default function App() {
       setFlipState({ fromId, toId, direction, key: Date.now() })
       setPageIndex(nextIndex)
 
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches
       flipTimerRef.current = window.setTimeout(() => {
         setFlipState(null)
-      }, 1540)
+      }, isDesktop ? 1560 : 1090)
     },
     [pageIndex]
   )
@@ -171,6 +174,35 @@ export default function App() {
   const handleNextPage = useCallback(() => {
     goToPageIndex(pageIndex + 1)
   }, [goToPageIndex, pageIndex])
+
+  // Swipe up/down gesture for touch screens where side arrows are hidden
+  const handleTouchStart = useCallback((e) => {
+    if (editingSession || confirmDialog) return
+    if (e.touches.length !== 1) return
+    touchStartYRef.current = e.touches[0].clientY
+    touchStartTargetRef.current = e.target
+  }, [editingSession, confirmDialog])
+
+  const handleTouchEnd = useCallback((e) => {
+    if (touchStartYRef.current === null || !e.changedTouches.length) return
+    const endY = e.changedTouches[0].clientY
+    const deltaY = touchStartYRef.current - endY
+    const target = touchStartTargetRef.current
+    touchStartYRef.current = null
+    touchStartTargetRef.current = null
+
+    if (Math.abs(deltaY) < 70) return
+    const tag = target?.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return
+    const scrollEl = target?.closest?.('.page-scroll-content')
+    if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight + 4) {
+      // Only flip when at scroll boundary so inner scrolling stays natural
+      if (deltaY > 0 && scrollEl.scrollTop + scrollEl.clientHeight < scrollEl.scrollHeight - 4) return
+      if (deltaY < 0 && scrollEl.scrollTop > 4) return
+    }
+    if (deltaY > 0) handleNextPage()
+    else handlePrevPage()
+  }, [handleNextPage, handlePrevPage])
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -338,31 +370,39 @@ export default function App() {
   const isClosingToCover = Boolean(flipState && flipState.toId === 'cover')
   const isOpeningFromCover = Boolean(flipState && flipState.fromId === 'cover')
   const showOpenLeftPage = !isCover && !isOpeningFromCover
+  // During a forward flip, keep the PREVIOUS left surface underneath until the leaf lands.
+  // During a backward flip, reveal the TARGET left surface underneath as the leaf lifts away.
+  const leftSurfacePageId = flipState
+    ? flipState.direction === 'next'
+      ? flipState.fromId
+      : flipState.toId
+    : currentPage.id
+  const leftPageIsLeather = leftSurfacePageId === 'log'
   const canGoPrev = pageIndex > 0
   const canGoNext = pageIndex < ALL_PAGES.length - 1
 
   return (
-    <div className="flex min-h-screen flex-col text-slate-900">
+    <div className="flex min-h-screen flex-col overflow-x-clip text-slate-900">
       {/* Header stays hidden on closed cover; fades smoothly without abrupt vanish on close */}
       {!isCover && (
         <Header
           activePageId={currentPage.id}
           onSelectPage={handleSelectPage}
           onCloseBook={() => goToPageIndex(0)}
+          onRequestReset={() => setConfirmDialog({ type: 'reset' })}
+          onRequestClear={() => setConfirmDialog({ type: 'clear' })}
           animateReveal={justOpenedFromCover}
         />
       )}
 
-      {/* Left & right viewport-edge arrows (shown on Cover even on mobile to open!) */}
+      {/* Side arrows strictly on md+ screens where they fit without overlapping the book */}
       <button
         type="button"
         onClick={handlePrevPage}
         disabled={!canGoPrev}
         aria-label={canGoPrev ? `Previous page: ${ALL_PAGES[pageIndex - 1].fullLabel}` : 'No previous page'}
         title={canGoPrev ? `${ALL_PAGES[pageIndex - 1].fullLabel} (←)` : undefined}
-        className={`pressable fixed top-1/2 left-2 z-30 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-amber-300/35 bg-[#2a1a10]/90 text-[#e5c158] shadow-lg backdrop-blur-sm hover:border-[#e5c158] hover:bg-[#3a2416] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:pointer-events-none disabled:opacity-25 sm:left-4 sm:h-12 sm:w-12 ${
-          isCover ? 'inline-flex' : 'hidden md:inline-flex'
-        }`}
+        className="pressable fixed top-1/2 left-4 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-amber-300/35 bg-[#2a1a10]/90 text-[#e5c158] shadow-lg backdrop-blur-sm hover:border-[#e5c158] hover:bg-[#3a2416] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:pointer-events-none disabled:opacity-25 md:inline-flex"
       >
         <ChevronLeft className="h-5 w-5" strokeWidth={2} />
       </button>
@@ -373,14 +413,18 @@ export default function App() {
         disabled={!canGoNext}
         aria-label={canGoNext ? `Next page: ${ALL_PAGES[pageIndex + 1].fullLabel}` : 'No next page'}
         title={canGoNext ? `${ALL_PAGES[pageIndex + 1].fullLabel} (→)` : undefined}
-        className={`pressable fixed top-1/2 right-2 z-30 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-amber-300/35 bg-[#2a1a10]/90 text-[#e5c158] shadow-lg backdrop-blur-sm hover:border-[#e5c158] hover:bg-[#3a2416] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:pointer-events-none disabled:opacity-25 sm:right-4 sm:h-12 sm:w-12 ${
-          isCover ? 'inline-flex' : 'hidden md:inline-flex'
-        }`}
+        className="pressable fixed top-1/2 right-4 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-amber-300/35 bg-[#2a1a10]/90 text-[#e5c158] shadow-lg backdrop-blur-sm hover:border-[#e5c158] hover:bg-[#3a2416] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:pointer-events-none disabled:opacity-25 md:inline-flex"
       >
         <ChevronRight className="h-5 w-5" strokeWidth={2} />
       </button>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-24 pl-6 sm:px-6 md:px-16 md:py-7 md:pb-8 lg:px-20">
+      <main
+        className={`mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center overflow-x-clip px-4 py-6 sm:px-6 md:px-16 lg:px-20 ${
+          isCover ? '' : 'pb-24 md:pb-6'
+        }`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <div
           className={`book-spread w-full ${
             isCover && !isClosingToCover ? 'is-closed-spread' : 'is-open-spread'
@@ -396,10 +440,10 @@ export default function App() {
             <div
               aria-hidden="true"
               className={`spread-left-page ${
-                pageIndex === 1 ? 'is-leather-inside' : 'is-blank-parchment'
+                leftPageIsLeather ? 'is-leather-inside' : 'is-blank-parchment'
               }`}
             >
-              {pageIndex === 1 ? (
+              {leftPageIsLeather ? (
                 <div className="pointer-events-none absolute inset-5 rounded-l-xl rounded-r-sm border border-[#e5c158]/45" />
               ) : (
                 <div className="interleaf-empty absolute inset-0 rounded-l-2xl rounded-r-sm" />
@@ -443,6 +487,12 @@ export default function App() {
               <div
                 key={flipState.key}
                 aria-hidden="true"
+                onAnimationEnd={(e) => {
+                  if (e.target === e.currentTarget) {
+                    if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current)
+                    setFlipState(null)
+                  }
+                }}
                 className={`book-sheet ${
                   flipState.direction === 'next'
                     ? 'leaf-turning-next'
@@ -456,55 +506,33 @@ export default function App() {
                 >
                   <BindingHoles side="left" />
                   <TopNotepadHoles />
-                  <div className={`relative z-10 h-full ${turningPageId !== 'cover' ? 'page-scroll-content pr-1' : ''}`}>
+                  <div className={`relative z-10 h-full pr-1 ${turningPageId !== 'cover' ? 'page-clone-content' : 'overflow-hidden'}`}>
                     {renderPageContent(turningPageId, true)}
                   </div>
                 </div>
-                {/* Blank interleaf backside (or plain inside leather when closing cover) */}
+                {/* Blank interleaf backside (or plain inside leather with inner gold line when flipping cover) */}
                 <div
                   className={`book-sheet-back ${
                     turningPageId === 'cover' ? 'is-cover-back' : ''
                   }`}
                 >
+                  {turningPageId === 'cover' ? (
+                    <div className="pointer-events-none absolute inset-5 rounded-l-xl rounded-r-sm border border-[#e5c158]/45" />
+                  ) : (
+                    <div className="interleaf-empty absolute inset-0 rounded-l-2xl rounded-r-sm" />
+                  )}
                   <BindingHoles side="right" />
                 </div>
               </div>
             )}
           </div>
         </div>
+
+        {/* Quiet swipe hint shown on screens where side arrows are hidden */}
+        <p className="mt-3 text-center text-[11px] tracking-wide text-amber-200/65 md:hidden">
+          {isCover ? 'Swipe up to open' : 'Swipe up or down to flip pages'}
+        </p>
       </main>
-
-      {!isCover && (
-        <footer className="leather-surface mb-[56px] border-t md:mb-0">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <p className="text-xs text-amber-100/65">
-              Stored locally via <span className="font-mono text-[#e5c158]">localStorage</span>. Use{' '}
-              <kbd className="rounded border border-amber-300/30 bg-black/30 px-1 py-0.5 font-mono text-[10px] text-[#e5c158]">←</kbd>{' '}
-              <kbd className="rounded border border-amber-300/30 bg-black/30 px-1 py-0.5 font-mono text-[10px] text-[#e5c158]">→</kbd>{' '}
-              or tabs to open, flip, and close the book.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmDialog({ type: 'reset' })}
-                className="pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-300/30 bg-black/25 px-3 text-xs font-medium text-amber-100/90 hover:border-[#e5c158]/60 hover:text-[#f0d57d]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-                Reset Sample Data
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDialog({ type: 'clear' })}
-                className="pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-300/30 bg-black/25 px-3 text-xs font-medium text-amber-100/90 hover:border-rose-400/60 hover:bg-rose-950/50 hover:text-rose-200"
-              >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                Clear All Data
-              </button>
-            </div>
-          </div>
-        </footer>
-      )}
 
       {!isCover && (
         <MobileBottomNav activePageId={currentPage.id} onSelectPage={handleSelectPage} />

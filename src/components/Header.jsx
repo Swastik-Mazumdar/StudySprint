@@ -1,4 +1,4 @@
-import { History, LayoutDashboard, NotebookPen, Timer } from 'lucide-react'
+import { History, LayoutDashboard, NotebookPen, RotateCcw, Timer, Trash2 } from 'lucide-react'
 
 /** Tabs only for inner pages — Cover is NOT a tab (accessible via ← arrow or logo). */
 export const INNER_TABS = [
@@ -46,11 +46,13 @@ export default function Header({
   activePageId,
   onSelectPage,
   onCloseBook,
+  onRequestReset,
+  onRequestClear,
   animateReveal = false,
 }) {
   return (
     <header className="leather-surface border-b backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onCloseBook}
@@ -70,50 +72,83 @@ export default function Header({
           </div>
         </button>
 
-        {/* Desktop clickable tabs — NO Cover tab; gold outline draws first on reveal */}
-        <nav
-          aria-label="Primary navigation"
-          className={`hidden items-center gap-1 rounded-xl border border-amber-300/25 bg-black/25 p-1 md:inline-flex ${
-            animateReveal ? 'cinematic-tab-frame' : ''
-          }`}
-        >
-          {INNER_TABS.map((page, index) => {
-            const Icon = page.icon
-            const isActive = activePageId === page.id
-            return (
-              <button
-                key={page.id}
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => onSelectPage(page.id)}
-                style={
-                  animateReveal
-                    ? { animationDelay: `${960 + index * 130}ms` }
-                    : undefined
-                }
-                className={`pressable inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/70 ${
-                  animateReveal ? 'cinematic-tab-item' : ''
-                } ${
-                  isActive
-                    ? 'bg-[#e5c158] text-[#26170e] shadow-sm'
-                    : 'text-amber-100/75 hover:bg-white/5 hover:text-[#f0d57d]'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                <span>{page.label}</span>
-              </button>
-            )
-          })}
-        </nav>
+        {/* Right group: tabs + separator + Load Sample / Clear Data actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Desktop clickable tabs — NO Cover tab; gold outline draws first on reveal */}
+          <nav
+            aria-label="Primary navigation"
+            className={`hidden items-center gap-1 rounded-xl border border-amber-300/25 bg-black/25 p-1 md:inline-flex ${
+              animateReveal ? 'cinematic-tab-frame' : ''
+            }`}
+          >
+            {INNER_TABS.map((page, index) => {
+              const Icon = page.icon
+              const isActive = activePageId === page.id
+              return (
+                <button
+                  key={page.id}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => onSelectPage(page.id)}
+                  style={
+                    animateReveal
+                      ? { animationDelay: `${960 + index * 130}ms` }
+                      : undefined
+                  }
+                  className={`pressable inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/70 ${
+                    animateReveal ? 'cinematic-tab-item' : ''
+                  } ${
+                    isActive
+                      ? 'bg-[#e5c158] text-[#26170e] shadow-sm'
+                      : 'text-amber-100/75 hover:bg-white/5 hover:text-[#f0d57d]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  <span>{page.label}</span>
+                </button>
+              )
+            })}
+          </nav>
 
-        {/* Mobile current view pill */}
-        <span
-          className={`inline-flex shrink-0 items-center rounded-full border border-amber-300/30 bg-black/25 px-3 py-1 text-xs font-medium text-[#e5c158] md:hidden ${
-            animateReveal ? 'cinematic-tab-frame' : ''
-          }`}
-        >
-          {INNER_TABS.find((p) => p.id === activePageId)?.label}
-        </span>
+          {/* Subtle divider separating tabs from data controls */}
+          <span
+            aria-hidden="true"
+            className="hidden h-6 w-px bg-amber-300/25 md:inline-block"
+          />
+
+          {/* Data controls in top menu bar */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onRequestReset}
+              title="Load sample data"
+              aria-label="Load Sample Data"
+              className="pressable inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-amber-300/25 bg-black/25 px-2.5 text-xs font-medium text-amber-100/85 hover:border-[#e5c158]/60 hover:text-[#f0d57d] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/70"
+            >
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="hidden lg:inline">Load Sample</span>
+            </button>
+            <button
+              type="button"
+              onClick={onRequestClear}
+              title="Clear all data"
+              aria-label="Clear Data"
+              className="pressable inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-amber-300/25 bg-black/25 px-2.5 text-xs font-medium text-amber-100/85 hover:border-rose-400/60 hover:bg-rose-950/50 hover:text-rose-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70"
+            >
+              <Trash2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="hidden lg:inline">Clear Data</span>
+            </button>
+          </div>
+
+          {/* Mobile current view pill */}
+          <span
+            className={`inline-flex shrink-0 items-center rounded-full border border-amber-300/30 bg-black/25 px-2.5 py-1 text-xs font-medium text-[#e5c158] md:hidden ${
+              animateReveal ? 'cinematic-tab-frame' : ''
+            }`}
+          >
+            {INNER_TABS.find((p) => p.id === activePageId)?.label}
+          </span>
+        </div>
       </div>
     </header>
   )

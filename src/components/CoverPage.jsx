@@ -34,7 +34,7 @@ export default function CoverPage() {
   return (
     <div
       aria-label="StudySprint leather cover"
-      className="relative flex min-h-[580px] w-full flex-col items-center justify-center px-6 py-12"
+      className="relative flex h-full min-h-0 w-full flex-col items-center justify-center overflow-hidden px-6 py-8"
     >
       {/* Inner debossed gold trim frame (cover only) */}
       <div
