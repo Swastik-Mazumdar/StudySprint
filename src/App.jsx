@@ -191,7 +191,7 @@ export default function App() {
     touchStartYRef.current = null
     touchStartTargetRef.current = null
 
-    if (Math.abs(deltaY) < 70) return
+    if (Math.abs(deltaY) < 45) return
     const tag = target?.tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return
     const scrollEl = target?.closest?.('.page-scroll-content')
@@ -382,7 +382,7 @@ export default function App() {
   const canGoNext = pageIndex < ALL_PAGES.length - 1
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip text-slate-900">
+    <div className="mobile-app-shell flex min-h-screen flex-col overflow-x-clip text-slate-900">
       {/* Header stays hidden on closed cover; fades smoothly without abrupt vanish on close */}
       {!isCover && (
         <Header
@@ -419,8 +419,8 @@ export default function App() {
       </button>
 
       <main
-        className={`mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center overflow-x-clip px-4 py-6 sm:px-6 md:px-16 lg:px-20 ${
-          isCover ? '' : 'pb-24 md:pb-6'
+        className={`notepad-swipe-area mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center overflow-x-clip px-4 py-4 sm:px-6 md:px-16 md:py-6 lg:px-20 ${
+          isCover ? '' : 'pb-20 md:pb-6'
         }`}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}

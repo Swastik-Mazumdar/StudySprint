@@ -443,6 +443,32 @@ body {
   }
 }
 
+/* Lock mobile outer viewport so swipe-to-flip never scrolls or bounces the whole webpage */
+@media (max-width: 1023px) {
+  html,
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .mobile-app-shell {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .notepad-swipe-area {
+    touch-action: none;
+  }
+
+  .page-scroll-content {
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 .page-scroll-content {
   height: 100%;
   display: flex;
