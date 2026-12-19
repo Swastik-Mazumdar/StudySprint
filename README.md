@@ -146,14 +146,16 @@ StudySprint/
 
 ## Tools, Libraries, Fonts & AI Tools Used
 
-- **React 19** — UI components and state management
-- **Vite 8** — development server and production build tool
-- **Tailwind CSS v4** (`@tailwindcss/vite`) — responsive styling and custom theme tokens
+- **React 19** (`react`, `react-dom`) — UI components and state management
+- **Vite 8** (`vite`, `@vitejs/plugin-react`) — development server and production bundler
+- **vite-plugin-singlefile** — inlines JS and CSS into one self-contained `dist/index.html`
+- **Tailwind CSS v4** (`tailwindcss`, `@tailwindcss/vite`) — responsive styling and custom theme tokens
 - **Recharts** — responsive subject bar chart, duration labels, and hover tooltips
 - **lucide-react** — crisp consistent line icons
+- **oxlint** — fast JavaScript/JSX linting
 - **Google Fonts** — `Cormorant Garamond`, `Lora`, and `JetBrains Mono`
 - **Playwright CLI** — automated verification and screenshot capture
-- **Git & GitHub** — version control and public repository hosting
+- **Git, GitHub, GitHub Actions & GitHub Pages** — version control, CI build, and free static hosting (`.github/workflows/deploy.yml` + `.nojekyll`)
 - **Google Antigravity & Gemini** — AI-assisted engineering, animation refinement, UI polish, and testing
 
 ## Local Setup
