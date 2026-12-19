@@ -14,7 +14,7 @@ Students often track revision loosely across notebooks or notes apps, making it 
 ## Submission Links
 
 - **Public GitHub Repository:** https://github.com/Swastik-Mazumdar/StudySprint
-- **Live App URL (no login required, Incognito-ready):** `https://<your-username>.github.io/StudySprint/` *(or your free Vercel / Netlify URL — update after deploying)*
+- **Live App URL (no login required, Incognito-ready):** https://swastik-mazumdar.github.io/StudySprint/
 - **Explanation Video (2–3 min, Unlisted YouTube / Google Drive):** `https://your-video-link-here` *(accessible to anyone with the link)*
 
 ### Suggested Video Structure (2–3 minutes)
